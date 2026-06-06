@@ -53,6 +53,7 @@ class YTProjectionPlotDataDisk:
             
             # Field needed to plot disks in USE_IDX models.
             disk_x = None
+            disk_m = None
         
             # Open HDF5 file and get snapshot time, units.
             with h5py.File(fname_snap, 'r') as f:
@@ -99,9 +100,10 @@ class YTProjectionPlotDataDisk:
                     self.p5_y   = p5['Coordinates'][()][:, 1]
                     self.p5_z   = p5['Coordinates'][()][:, 2]
                     
-                # Disk data needed if USE_IDX:
+                # Disk data needed if USE_IDX (then disk_ids is actually disk_idx):
                 if (USE_IDX and disk_ids is not None):
-                    disk_x = f['PartType0']['Coordinates'][()][:, 0]
+                    disk_m = f['PartType0']['Masses'][()][disk_ids]
+                    disk_x = f['PartType0']['Coordinates'][()][disk_ids, 0]
         
             # Check for pickle directory in snapdir.
             if pkldir is None:
@@ -138,8 +140,11 @@ class YTProjectionPlotDataDisk:
             self.ids_ordered     = ids_ordered
             self.center_sink_ids = center_sink_ids
             self.disk_name       = disk_name
-            self.disk_mass       = len(disk_ids)*dm
-            self.disk_ids        = disk_ids
+            if USE_IDX:
+                self.disk_mass = np.sum(disk_m)
+            else:
+                self.disk_mass = len(disk_ids)*dm
+            self.disk_ids        = disk_ids            # Actually disk_idx if USE_IDX.
             self.disk_x          = disk_x
             self.USE_IDX         = USE_IDX
             
