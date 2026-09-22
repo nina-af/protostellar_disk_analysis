@@ -502,7 +502,7 @@ class YTProjectionPlotData:
     
     def __init__(self, fname_snap=None, zoom=200, ax='x', 
                  field_list=[('gas', 'density')], 
-                 pickle_data=True, pickdir=None,
+                 pickle_data=True, pickdir=None, extra_label='',
                  center_coords=None, verbose=True, B_unit=1e4,
                  fname_pkl_stored=None, init_from_pkl=False,
                  ids_ordered=None, center_sink_ids=None,
@@ -586,7 +586,7 @@ class YTProjectionPlotData:
                 if verbose:
                     print(pickdir, flush=True)
             # Pickle filename.
-            pick_name = '{0:s}_zoom_{1:d}_ax_{2:s}_prj.pkl'.format(snap_name, zoom, ax)
+            pick_name = '{0:s}_zoom_{1:d}_ax_{2:s}{3:s}_prj.pkl'.format(snap_name, zoom, ax, extra_label)
             fname_pkl = os.path.join(pickdir, pick_name)
             # Check if pickle file already exists.
             if os.path.isfile(fname_pkl):
@@ -651,11 +651,12 @@ class YTProjectionPlotData:
         if self.ids_ordered is None:
             self.ids_ordered = self.p5_ids
         # Sort sink particle ids according to ids_ordered.
-        idx = self.sort_ids()
-        m   = self.p5_m[idx]
-        x   = self.p5_x[idx]
-        y   = self.p5_y[idx]
-        z   = self.p5_z[idx]
+        idx  = self.sort_ids()
+        m    = self.p5_m[idx]
+        x    = self.p5_x[idx]
+        y    = self.p5_y[idx]
+        z    = self.p5_z[idx]
+        s_id = self.p5_ids[idx]
         sink_base = 'sink_data_'
         sink_data_labels = []
         for i in range(len(self.p5_ids)):
@@ -663,7 +664,7 @@ class YTProjectionPlotData:
             sink_data_labels.append(sink_label)
         sink_data_dict = {'center_coords':self.center_coords, 'ids':self.ids_ordered}
         for i, sink_label in enumerate(sink_data_labels):
-            data = {'m':m[i], 'coords':[x[i], y[i], z[i]]}
+            data = {'m':m[i], 'coords':[x[i], y[i], z[i]], 'sink_id':s_id[i]}
             sink_data_dict[sink_label] = data
         return sink_data_dict
         
