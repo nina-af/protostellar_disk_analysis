@@ -335,7 +335,8 @@ class Snapshot:
     """
 
     def __init__(self, fname, cloud, B_unit=1e4, verbose=False, NMHD_version=5,
-                 use_eos_substellar=False, USE_IDX=False, include_timestep=False):
+                 use_eos_substellar=False, USE_IDX=False, include_timestep=False,
+                 a_grain_micron=0.1):
 
         # Physical constants.
         self.PROTONMASS_CGS     = 1.6726e-24
@@ -363,6 +364,10 @@ class Snapshot:
         
         # Use array indices instead of particle IDs to uniquely track particles.
         self.USE_IDX = USE_IDX
+
+        # Dust grain size (if constant). TO-DO: if calculating NMHD resistivities
+        # from stored snapshot fields, need to account for variable a_grain case.
+        self.a_grain_micron = a_grain_micron
         
         # Open HDF5 file.
         with h5py.File(fname, 'r') as f:
@@ -510,6 +515,8 @@ class Snapshot:
             # Dust grain radius, if using density-based scaling to calculate dust size.
             if 'NonidealGrainSize' in p0.keys():
                 self.p0_a_grain = p0['NonidealGrainSize'][()]
+            else:
+                self.p0_a_grain = self.a_grain_micron * np.ones(len(self.p0_ids))
             
             if include_timestep:
                 if 'TimeStep' in p0.keys():
@@ -1549,7 +1556,7 @@ class Snapshot:
         return result
 
     # Calculate non-ideal MHD coefficients.
-    def get_nonideal_MHD_coefficients(self, gas_ids, USE_IDX=False, version=5, a=0.1, cr=1.0e-17, etamax=1e24, 
+    def get_nonideal_MHD_coefficients(self, gas_ids, USE_IDX=False, version=5, cr=1.6e-17, etamax=1e24,
                                       use_eos_substellar=False, verbose=False):
 
         '''
@@ -1587,8 +1594,7 @@ class Snapshot:
         p0_temperature = self.get_temperature(gas_ids, USE_IDX=USE_IDX, use_eos_substellar=use_eos_substellar)
 
         zeta_cr        = cr
-        print('zeta_cr = {0:.1e}'.format(zeta_cr))
-        a_grain_micron = a
+        a_grain_micron = self.a_grain_micron
         ag01           = a_grain_micron/0.1
         m_ion          = 24.3
         if (version < 8):
