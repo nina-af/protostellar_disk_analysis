@@ -504,7 +504,7 @@ class YTProjectionPlotData:
                  field_list=[('gas', 'density')], 
                  pickle_data=True, pickdir=None, extra_label='',
                  center_coords=None, verbose=True, B_unit=1e4,
-                 fname_pkl_stored=None, init_from_pkl=False,
+                 fname_pkl_stored=None, init_from_pkl=False, overwrite_pkl=False,
                  ids_ordered=None, center_sink_ids=None,
                  buff_size=None):
         
@@ -519,6 +519,9 @@ class YTProjectionPlotData:
         
         # Buffer size for YT image resolution.
         self.buff_size = buff_size
+        
+        # If true, overwrite existing pickle file.
+        self.overwrite_pkl = overwrite_pkl
         
         if init_from_pkl:
             with open(fname_pkl_stored, "rb") as f_pkl:
@@ -593,6 +596,10 @@ class YTProjectionPlotData:
                 if verbose:
                     print('Pickle file already exists:', flush=True)
                     print(fname_pkl, flush=True)
+                    if self.overwrite_pkl:
+                        print('...overwriting previous pickle file...', flush=True)
+                    else:
+                        print('...loading existing pickle file...', flush=True)
             else:
                 if verbose:
                     print('No pickle file found...', flush=True)
@@ -679,7 +686,7 @@ class YTProjectionPlotData:
         plot_data = {}
         
         # First check if pickle file with plot data already exists.
-        if os.path.isfile(self.fname_pkl):
+        if (os.path.isfile(self.fname_pkl) and not self.overwrite_pkl):
             load_data_from_pkl = True
         # Check if desired fields are in pickle file.
         if load_data_from_pkl:
@@ -730,7 +737,10 @@ class YTProjectionPlotData:
                     print(fields_to_add, flush=True)
         else:
             if verbose:
-                print('No pickle file found...', flush=True)
+                if self.overwrite_pkl:
+                    print('Overwriting existing pickle file...', flush=True)
+                else:
+                    print('No pickle file found...', flush=True)
             get_new_data  = True
             fields_to_add = []
             des_keys      = []
